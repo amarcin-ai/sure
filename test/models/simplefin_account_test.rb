@@ -117,4 +117,23 @@ class SimplefinAccountTest < ActiveSupport::TestCase
 
     assert_equal transactions, @simplefin_account.raw_transactions_payload
   end
+
+  test "reauth required connection is the account's institution when SimpleFIN Bridge reports con.auth for it" do
+    @simplefin_item.upsert_simplefin_snapshot!(
+      "errlist" => [ { "code" => "con.auth", "msg" => "Auth required", "conn_id" => "MBR-1" } ],
+      "connections" => [
+        { "conn_id" => "MX-MBR-1", "name" => "First Bank" },
+        { "conn_id" => "MX-MBR-2", "name" => "Second Bank" }
+      ],
+      "accounts" => []
+    )
+    other_account = @simplefin_item.simplefin_accounts.create!(
+      name: "Savings", account_id: "test_savings_456", currency: "USD", account_type: "savings",
+      current_balance: 10, raw_payload: { "id" => "test_savings_456", "conn_id" => "MX-MBR-2" }
+    )
+    @simplefin_account.update!(raw_payload: { "id" => "test_checking_123", "conn_id" => "MX-MBR-1" })
+
+    assert_equal "First Bank", @simplefin_account.reauth_required_connection[:name]
+    assert_nil other_account.reauth_required_connection
+  end
 end

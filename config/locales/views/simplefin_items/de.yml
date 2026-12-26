@@ -120,6 +120,9 @@ de:
       error: Beim Synchronisieren der Daten ist ein Fehler aufgetreten.
       no_accounts_description: Diese Verbindung enthält noch keine synchronisierten Konten.
       no_accounts_title: Keine Konten gefunden
+      reauth_required:
+        one: "Melde dich bei SimpleFIN Bridge erneut bei %{institutions} an. Die Konten dort werden nicht aktualisiert."
+        other: "Melde dich bei SimpleFIN Bridge erneut bei %{institutions} an. Die Konten dort werden nicht aktualisiert."
       requires_update: Erneute Authentifizierung erforderlich
       setup_needed: Neue Konten bereit zur Einrichtung
       setup_description: Wähle die Kontotypen für deine neu importierten SimpleFIN-Konten aus.

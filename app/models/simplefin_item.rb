@@ -2,6 +2,8 @@ class SimplefinItem < ApplicationRecord
   include Syncable, Provided, Encryptable, DestroyableLater
   include SimplefinItem::Unlinking
 
+  BRIDGE_URL = "https://bridge.simplefin.org".freeze
+
   enum :status, { good: "good", requires_update: "requires_update" }, default: :good
 
   # Virtual attribute for the setup token form field
@@ -344,6 +346,36 @@ class SimplefinItem < ApplicationRecord
   def institution_display_name
     # Try to get institution name from stored metadata
     institution_name.presence || institution_domain.presence || name
+  end
+
+  # SimpleFIN Bridge names a connection in `errlist` without the aggregator
+  # prefix that `connections` and accounts carry ("MBR-1" for "MX-MBR-1"), so
+  # two ids match when they are equal or one ends with the other after a dash.
+  def self.same_connection_id?(id, other)
+    id = id.to_s
+    other = other.to_s
+    return false if id.blank? || other.blank?
+
+    id == other || id.end_with?("-#{other}") || other.end_with?("-#{id}")
+  end
+
+  # Institutions that SimpleFIN Bridge can no longer sign in to (`con.auth` in
+  # the latest snapshot). Their accounts stop updating while the access URL and
+  # every other institution keep working, so the item's status stays good; the
+  # user signs in to the institution again at SimpleFIN Bridge.
+  def reauth_required_connections
+    payload = raw_payload.to_h.with_indifferent_access
+    connections = Array(payload[:connections])
+
+    Array(payload[:errlist]).filter_map do |error|
+      next unless error.is_a?(Hash) && error[:code] == "con.auth"
+
+      connection = connections.find { |candidate| self.class.same_connection_id?(candidate[:conn_id], error[:conn_id]) }
+      {
+        conn_id: connection&.dig(:conn_id) || error[:conn_id],
+        name: connection&.dig(:name).presence || connection&.dig(:org_name).presence || error[:conn_id]
+      }
+    end.uniq { |connection| connection[:conn_id] }
   end
 
   def connected_institutions

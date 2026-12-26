@@ -27,6 +27,15 @@ class SimplefinAccount < ApplicationRecord
     linked_account || account
   end
 
+  # This account's institution, when SimpleFIN Bridge can no longer sign in to
+  # it (see SimplefinItem#reauth_required_connections).
+  def reauth_required_connection
+    conn_id = raw_payload.to_h.with_indifferent_access[:conn_id]
+    simplefin_item.reauth_required_connections.find do |connection|
+      SimplefinItem.same_connection_id?(connection[:conn_id], conn_id)
+    end
+  end
+
   # Summary of transaction activity derived from raw_transactions_payload.
   # Used by the setup UI and ReplacementDetector to distinguish live vs dormant
   # accounts without re-parsing the payload at every call site.

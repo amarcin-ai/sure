@@ -577,6 +577,19 @@ class SimplefinItemsControllerTest < ActionDispatch::IntegrationTest
   # Replacement detection prompt (surfaces on the SimpleFIN card when the
   # importer's ReplacementDetector has persisted suggestions on sync_stats).
 
+  test "card names the institutions SimpleFIN Bridge can no longer sign in to" do
+    @simplefin_item.upsert_simplefin_snapshot!(
+      "errlist" => [ { "code" => "con.auth", "msg" => "Auth required", "conn_id" => "MBR-1" } ],
+      "connections" => [ { "conn_id" => "MX-MBR-1", "name" => "First Bank" } ],
+      "accounts" => []
+    )
+
+    get accounts_url
+
+    assert_response :success
+    assert_match(/Sign in to First Bank again at SimpleFIN Bridge/, response.body)
+  end
+
   test "replacement prompt renders on accounts index when suggestions are persisted" do
     # Create the two sfas the detector would flag
     old_sfa = @simplefin_item.simplefin_accounts.create!(

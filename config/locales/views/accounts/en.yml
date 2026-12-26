@@ -142,6 +142,10 @@ en:
         hint: A purchase or transfer is probably missing. Add it, or correct the trades that took the position below zero.
         link: Review holdings
         message: Some positions went below zero
+      simplefin_reauth:
+        hint: "SimpleFIN Bridge can no longer sign in to %{institution}, so new transactions and balances won't be imported. Sign in to it again at SimpleFIN Bridge; syncing here doesn't fix it."
+        link: Open SimpleFIN Bridge
+        message: "Your connection to %{institution} needs to be renewed at SimpleFIN Bridge"
       sync_failed:
         message: The last sync failed
       sync_hint: The figures here may be out of date. Sync again to bring them up to date.

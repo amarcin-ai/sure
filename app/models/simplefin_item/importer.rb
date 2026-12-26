@@ -1246,7 +1246,7 @@ class SimplefinItem::Importer
         { account_id: error[:account_id] }
       elsif code.start_with?("con.")
         connection_id = error[:conn_id]
-        connection = Array(connections).find { |candidate| candidate[:conn_id].to_s == connection_id.to_s }
+        connection = Array(connections).find { |candidate| SimplefinItem.same_connection_id?(candidate[:conn_id], connection_id) }
         { name: connection&.dig(:name).presence || connection_id }
       else
         {}

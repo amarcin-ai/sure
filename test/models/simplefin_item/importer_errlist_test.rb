@@ -28,6 +28,18 @@ class SimplefinItem::ImporterErrlistTest < ActiveSupport::TestCase
     assert_equal "good", @item.reload.status
   end
 
+  test "names a v2 connection error whose id lacks the aggregator prefix" do
+    importer = importer_with(
+      accounts: [ { id: "acct-1", name: "Checking", conn_id: "MX-MBR-1" } ],
+      connections: [ { conn_id: "MX-MBR-1", name: "My Bank" } ],
+      errlist: [ { code: "con.auth", msg: "Action required", conn_id: "MBR-1" } ]
+    )
+
+    importer.send(:fetch_accounts_data, start_date: 30.days.ago)
+
+    assert_equal "My Bank", @sync.reload.sync_stats["errors"].first["name"]
+  end
+
   test "records a v2 account error with its account id" do
     importer = importer_with(
       accounts: [ { id: "acct-1", name: "Checking" } ],

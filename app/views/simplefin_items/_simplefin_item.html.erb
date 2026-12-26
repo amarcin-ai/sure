@@ -89,6 +89,11 @@
                 <%= icon "alert-triangle", size: "sm", color: "warning" %>
                 <%= tag.span t(".requires_update") %>
               </div>
+            <% elsif all_accounts_visible && (reauth_connections = simplefin_item.reauth_required_connections).any? %>
+              <div class="text-warning flex items-center gap-1">
+                <%= icon "alert-triangle", size: "sm", color: "warning" %>
+                <%= tag.span t(".reauth_required", count: reauth_connections.size, institutions: reauth_connections.map { |connection| connection[:name] }.to_sentence), class: "text-sm" %>
+              </div>
             <% elsif (stale_status = simplefin_item.stale_sync_status)[:stale] %>
               <div class="text-warning flex items-center gap-1">
                 <%= icon "alert-circle", size: "sm", color: "warning" %>

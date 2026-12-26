@@ -71,4 +71,45 @@ class Account::HealthStatusTest < ActiveSupport::TestCase
     assert_equal I18n.t("accounts.health_status.negative_positions.hint"), issue.hint
     assert_equal Rails.application.routes.url_helpers.account_path(@account, tab: "holdings"), issue.link[:href]
   end
+
+  test "an institution SimpleFIN Bridge can no longer sign in to is a warning linking to the bridge" do
+    simplefin_account = simplefin_account_for_reauth(conn_id: "MX-MBR-1")
+    AccountProvider.create!(account: @account, provider: simplefin_account)
+
+    issue = Account::HealthStatus.new(@account).issues.sole
+
+    assert_equal :warning, issue.severity
+    assert_equal I18n.t("accounts.health_status.simplefin_reauth.message", institution: "First Bank"), issue.message
+    assert_equal SimplefinItem::BRIDGE_URL, issue.link[:href]
+  end
+
+  test "a legacy SimpleFIN link reports the institution's sign-in too" do
+    @account.update!(simplefin_account: simplefin_account_for_reauth(conn_id: "MX-MBR-1"))
+
+    assert_equal I18n.t("accounts.health_status.simplefin_reauth.message", institution: "First Bank"),
+      Account::HealthStatus.new(@account).issues.sole.message
+  end
+
+  test "another institution's sign-in on the same SimpleFIN connection is not this account's issue" do
+    AccountProvider.create!(account: @account, provider: simplefin_account_for_reauth(conn_id: "MX-MBR-2"))
+
+    assert_empty Account::HealthStatus.new(@account).issues
+  end
+
+  private
+    def simplefin_account_for_reauth(conn_id:)
+      item = SimplefinItem.create!(family: @account.family, name: "SimpleFIN", access_url: "https://example.com/access")
+      item.upsert_simplefin_snapshot!(
+        "errlist" => [ { "code" => "con.auth", "msg" => "Auth required", "conn_id" => "MBR-1" } ],
+        "connections" => [
+          { "conn_id" => "MX-MBR-1", "name" => "First Bank" },
+          { "conn_id" => "MX-MBR-2", "name" => "Second Bank" }
+        ],
+        "accounts" => []
+      )
+      item.simplefin_accounts.create!(
+        name: "Brokerage", account_id: "sf-brokerage", currency: "USD", account_type: "investment",
+        current_balance: 10000, raw_payload: { "id" => "sf-brokerage", "conn_id" => conn_id }
+      )
+    end
 end

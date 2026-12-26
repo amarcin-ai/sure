@@ -19,10 +19,26 @@ class Account::HealthStatus
   end
 
   def issues
-    @issues ||= [ sync_issue, negative_positions_issue ].compact
+    @issues ||= [ simplefin_reauth_issue, sync_issue, negative_positions_issue ].compact
   end
 
   private
+    # SimpleFIN Bridge can lose its sign-in to one institution while the rest
+    # of the connection keeps syncing, so neither this account's sync nor the
+    # connection's status fails. Only the user can fix it, at SimpleFIN Bridge.
+    def simplefin_reauth_issue
+      simplefin_account = account.provider_account_for("SimplefinAccount") || account.simplefin_account
+      connection = simplefin_account&.reauth_required_connection
+      return unless connection
+
+      Issue.new(
+        severity: :warning,
+        message: I18n.t("accounts.health_status.simplefin_reauth.message", institution: connection[:name]),
+        hint: I18n.t("accounts.health_status.simplefin_reauth.hint", institution: connection[:name]),
+        link: { text: I18n.t("accounts.health_status.simplefin_reauth.link"), href: SimplefinItem::BRIDGE_URL }
+      )
+    end
+
     # The account's own latest sync: a later one that went through clears it.
     # One still pending past Sync::VISIBLE_FOR lost its job; Sync.clean only
     # marks it stale a day later.

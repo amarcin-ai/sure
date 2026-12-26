@@ -235,6 +235,44 @@ class SimplefinItemTest < ActiveSupport::TestCase
     assert_equal "2 institutions", @simplefin_item.institution_summary
   end
 
+  test "same_connection_id? tolerates the aggregator prefix SimpleFIN Bridge leaves out of errlist" do
+    assert SimplefinItem.same_connection_id?("MX-MBR-1", "MBR-1")
+    assert SimplefinItem.same_connection_id?("MBR-1", "MX-MBR-1")
+    assert SimplefinItem.same_connection_id?("CON-1", "CON-1")
+    refute SimplefinItem.same_connection_id?("MX-MBR-1", "MBR-2")
+    refute SimplefinItem.same_connection_id?("MX-MBR-11", "1")
+    refute SimplefinItem.same_connection_id?(nil, "")
+  end
+
+  test "reauth required connections are the con.auth errors of the latest snapshot, by name" do
+    @simplefin_item.upsert_simplefin_snapshot!(
+      "errlist" => [
+        { "code" => "con.auth", "msg" => "Auth required", "conn_id" => "MBR-2" },
+        { "code" => "con.auth", "msg" => "Auth required", "conn_id" => "MBR-2" },
+        { "code" => "act.failed", "msg" => "Try again later", "account_id" => "acct-1" }
+      ],
+      "connections" => [
+        { "conn_id" => "MX-MBR-1", "name" => "First Bank" },
+        { "conn_id" => "MX-MBR-2", "name" => "Second Bank" }
+      ],
+      "accounts" => []
+    )
+
+    assert_equal [ { conn_id: "MX-MBR-2", name: "Second Bank" } ], @simplefin_item.reauth_required_connections
+  end
+
+  test "no reauth required connections without con.auth errors" do
+    assert_empty @simplefin_item.reauth_required_connections
+
+    @simplefin_item.upsert_simplefin_snapshot!(
+      "errlist" => [ { "code" => "gen.api", "msg" => "Unsupported" } ],
+      "connections" => [ { "conn_id" => "MX-MBR-1", "name" => "First Bank" } ],
+      "accounts" => []
+    )
+
+    assert_empty @simplefin_item.reauth_required_connections
+  end
+
   private
     def capture_sql_queries
       queries = []

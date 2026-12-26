@@ -92,6 +92,10 @@ de:
         hint: Vermutlich fehlt ein Kauf oder ein Übertrag. Lege ihn an oder korrigiere die Trades, die den Bestand unter null gebracht haben.
         link: "Positionen prüfen"
         message: Bestände unter null
+      simplefin_reauth:
+        hint: "SimpleFIN Bridge kann sich nicht mehr bei %{institution} anmelden, daher werden keine neuen Umsätze und Salden importiert. Melde dich dort bei SimpleFIN Bridge erneut an; eine Synchronisierung hier behebt das nicht."
+        link: SimpleFIN Bridge öffnen
+        message: "Deine Verbindung zu %{institution} muss bei SimpleFIN Bridge erneuert werden"
       sync_failed:
         message: "Die letzte Synchronisierung ist fehlgeschlagen"
       sync_hint: "Die Zahlen hier sind möglicherweise veraltet. Synchronisiere erneut, um sie zu aktualisieren."
