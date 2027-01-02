@@ -859,5 +859,12 @@ class AccountsController < ApplicationController
         latest_sync = item.latest_sync_record
         @fio_sync_stats_map[item.id] = latest_sync&.sync_stats || {}
       end
+
+      # Public sync stats
+      @public_com_sync_stats_map = {}
+      @public_com_items.each do |item|
+        latest_sync = item.latest_sync_record
+        @public_com_sync_stats_map[item.id] = latest_sync&.sync_stats || {}
+      end
     end
 end

@@ -1,0 +1,14 @@
+<%= render ProviderItem::PanelComponent.new(
+      items: local_assigns[:public_com_items] || @public_com_items || Current.family.public_com_items.active.ordered,
+      new_item: Current.family.public_com_items.build(name: t("public_com_items.default_connection_name")),
+      error_message: local_assigns[:error_message] || @error_message
+    ) do |panel| %>
+  <% panel.with_setup_steps do %>
+    <%= render "settings/providers/setup_steps",
+               steps: [
+                 t("public_com_items.provider_panel.instructions.step_1_html", link: link_to(t("public_com_items.provider_panel.instructions.api_settings_link"), "https://public.com/settings/security/api", target: "_blank", rel: "noopener noreferrer", class: "text-link underline")),
+                 t("public_com_items.provider_panel.instructions.step_2"),
+                 t("public_com_items.provider_panel.instructions.step_3")
+               ] %>
+  <% end %>
+<% end %>

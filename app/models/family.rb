@@ -11,6 +11,7 @@ class Family < ApplicationRecord
   include UpConnectable
   include MonobankConnectable
   include Trading212Connectable
+  include PublicComConnectable
   include TradeRepublicConnectable
   include QuestradeConnectable
   include RedbarkConnectable

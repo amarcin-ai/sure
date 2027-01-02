@@ -1,0 +1,11 @@
+<% content_for :title, t("public_com_items.setup_accounts.title") %>
+
+<%= render ProviderItem::AccountSetupComponent.new(
+      item: @public_com_item,
+      provider_accounts: @public_com_accounts,
+      api_error: @api_error,
+      account_type_options: @account_type_options,
+      displayable_account_type_options: @displayable_account_type_options,
+      subtype_options: @subtype_options,
+      defaults: public_com_account_setup_defaults(@public_com_accounts)
+    ) %>

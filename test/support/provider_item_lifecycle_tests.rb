@@ -205,7 +205,7 @@ module ProviderItemLifecycleTests
     test "lifecycle: linking an existing account attaches it once" do
       provider_item.class.any_instance.expects(:sync_later).once
       account_flow_class.any_instance.stubs(:fetch_accounts).returns(api_accounts_for([ "linked-existing-1" ]))
-      account = provider_item.family.accounts.create!(name: "Existing", balance: 0, currency: "USD", accountable: Depository.new)
+      account = provider_item.family.accounts.create!(name: "Existing", balance: 0, currency: "USD", accountable: selectable_accountable_type.constantize.new)
 
       with_memory_cache do
         navigation = assert_difference("AccountProvider.count", 1) do
@@ -217,7 +217,7 @@ module ProviderItemLifecycleTests
         assert_equal account, provider_account.reload.account
         assert_equal provider_account.class.name, provider_account.account_provider.provider_type
 
-        other = provider_item.family.accounts.create!(name: "Other", balance: 0, currency: "USD", accountable: Depository.new)
+        other = provider_item.family.accounts.create!(name: "Other", balance: 0, currency: "USD", accountable: selectable_accountable_type.constantize.new)
         assert_raises(ProviderItem::AccountFlow::AccountAlreadyLinkedError) do
           account_flow.link_existing_account!(account: other, provider_account_id: "linked-existing-1")
         end
@@ -315,8 +315,8 @@ module ProviderItemLifecycleTests
     test "lifecycle: linking an existing account refuses one already linked elsewhere" do
       provider_item.class.any_instance.expects(:sync_later).once
       account_flow_class.any_instance.stubs(:fetch_accounts).returns(api_accounts_for([ "taken-1", "free-1" ]))
-      first = provider_item.family.accounts.create!(name: "First", balance: 0, currency: "USD", accountable: Depository.new)
-      second = provider_item.family.accounts.create!(name: "Second", balance: 0, currency: "USD", accountable: Depository.new)
+      first = provider_item.family.accounts.create!(name: "First", balance: 0, currency: "USD", accountable: selectable_accountable_type.constantize.new)
+      second = provider_item.family.accounts.create!(name: "Second", balance: 0, currency: "USD", accountable: selectable_accountable_type.constantize.new)
 
       with_memory_cache do
         account_flow.link_existing_account!(account: first, provider_account_id: "taken-1")

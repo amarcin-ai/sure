@@ -1,0 +1,8 @@
+brokerage:
+  public_com_item: one
+  account_id: "5OPU0001"
+  name: "Brokerage"
+  account_type: BROKERAGE
+  currency: USD
+  current_balance: 1500.00
+  cash_balance: 250.00

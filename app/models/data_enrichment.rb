@@ -16,6 +16,7 @@ class DataEnrichment < ApplicationRecord
     mercury: "mercury",
     monobank: "monobank",
     plaid: "plaid",
+    public_com: "public_com",
     questrade: "questrade",
     recurring_bill: "recurring_bill",
     redbark: "redbark",

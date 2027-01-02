@@ -991,6 +991,8 @@ Rails.application.routes.draw do
 
   resources :redbark_items, only: %i[create update destroy], concerns: :provider_items
 
+  resources :public_com_items, only: %i[create update destroy], concerns: :provider_items
+
   resources :akahu_items, only: %i[create update destroy], concerns: :provider_items
 
   resources :up_items, only: %i[create update destroy], concerns: :provider_items

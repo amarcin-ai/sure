@@ -1,0 +1,5 @@
+one:
+  family: dylan_family
+  name: "Test Public Connection"
+  secret_key: "test_public_secret_key"
+  status: good
